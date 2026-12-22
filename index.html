@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PARKVISION AI</title>
+<meta name="claude:search" content="PARKVISION AI is a futuristic 3D smart campus parking website with a landing page and an admin dashboard. You rotate and click an interactive 3D parking lot with green, red and yellow slots. Dark navy with neon blue and violet glass cards. Similar to a smart-city digital twin.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#050816;--panel:rgba(18,26,60,.55);--line:rgba(120,160,255,.22);--tx:#e8eeff;--mu:#8fa0cc;--cy:#22d3ee;--bl:#3b82f6;--vi:#8b5cf6;--gr:#10e08a;--rd:#ff4d6d;--ye:#fbbf24;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 700px at 70% -10%,#1b1f6b55,transparent),var(--bg);color:var(--tx);font:16px/1.55 "Space Grotesk","Segoe UI",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px)}
+nav{display:flex;align-items:center;gap:20px;padding:14px 28px;position:sticky;top:0;z-index:20;background:rgba(5,8,22,.7);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.04em}
+.uni{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--mu)}
+nav .links{display:flex;gap:18px;margin-left:auto;font-size:14px;color:var(--mu);flex-wrap:wrap}nav .links a:hover{color:var(--cy)}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gr)}.live i{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;padding:48px 28px 24px;max-width:1300px;margin:auto;align-items:center}
+h1{font-size:clamp(28px,3.6vw,50px);line-height:1.1;margin:0 0 12px}
+.sub{font-size:20px;color:var(--cy);margin:0 0 12px}.hero p{color:var(--mu);max-width:52ch}
+.btn{border:0;border-radius:12px;padding:13px 22px;color:#fff;background:linear-gradient(90deg,var(--bl),var(--vi));box-shadow:0 0 26px #6d5cff88;margin:8px 10px 0 0;display:inline-block}
+.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none}
+.stage{position:relative;height:min(520px,62vh);border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 0 60px #3b82f633}
+.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.phone{position:absolute;right:14px;bottom:14px;width:150px;padding:12px;border-radius:22px;font-size:12px}
+.phone b{color:var(--gr);font-size:22px;display:block}
+.tag{position:absolute;left:12px;top:12px;font-size:12px;padding:4px 10px;border-radius:99px;background:#fbbf2422;color:var(--ye);border:1px solid #fbbf2455}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;max-width:1300px;margin:12px auto;padding:0 28px}
+.cards .glass{padding:18px}.cards h3{margin:6px 0;font-size:16px}.cards p{margin:0;color:var(--mu);font-size:13px}
+.strip{max-width:1300px;margin:18px auto;padding:10px 28px;color:var(--mu);font-size:13px;display:flex;gap:20px;flex-wrap:wrap}
+section.dash{max-width:1300px;margin:40px auto;padding:0 28px}
+.shell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+.side{padding:12px;display:flex;flex-direction:column;gap:4px;align-self:start}
+.side button{background:none;border:0;color:var(--mu);text-align:left;padding:9px 12px;border-radius:10px}
+.side button.on,.side button:hover{background:linear-gradient(90deg,#3b82f633,#8b5cf622);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stats .glass{padding:16px}.stats b{font-size:32px;display:block}.stats span{color:var(--mu);font-size:13px}
+.main3d{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px}
+.info{padding:16px;font-size:14px}.info h4{margin:0 0 8px}.info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px}.info dt{color:var(--mu)}.info dd{margin:0}
+.zf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.zf button{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:99px;padding:6px 14px}.zf button.on{border-color:var(--cy);box-shadow:0 0 12px #22d3ee55}
+.bars{display:flex;gap:10px;align-items:end;height:90px;margin-top:10px}.bars div{flex:1;background:linear-gradient(var(--cy),var(--vi));border-radius:6px 6px 0 0;position:relative}.bars small{position:absolute;bottom:-20px;left:0;right:0;text-align:center;color:var(--mu)}
+.panel{display:none;padding:22px;margin-top:14px}.panel.show{display:block}
+.toast{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:12px 18px;border-radius:12px;background:#0b3b2e;border:1px solid var(--gr);transform:translateY(90px);opacity:0;transition:.3s;z-index:30}.toast.show{transform:none;opacity:1}
+.hud{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none}.hud>div{padding:8px 12px;border-radius:12px;font-size:12px;min-width:88px;color:var(--mu)}.hud b{display:block;font-size:22px;color:var(--tx)}.log{position:absolute;right:12px;top:12px;max-width:270px;font-size:12px;padding:10px 12px;border-radius:12px;color:var(--cy);pointer-events:none}
+.pv-l{position:absolute;left:12px;top:44px;padding:12px 14px;font-size:13px;width:250px;pointer-events:none}.pv-l b{display:block;margin-bottom:6px}.pv-l .ok{color:var(--gr)}.pv-l .ing{color:var(--cy)}.pv-l div div{padding:2px 0;color:var(--mu)}
+.pv-r{position:absolute;right:12px;top:44px;padding:12px 14px;font-size:13px;width:230px;pointer-events:none}.pv-r dl{margin:8px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}.pv-r dt{color:var(--mu)}.pv-r dd{margin:0;text-align:right}.okb{padding:8px;border-radius:10px;background:linear-gradient(90deg,var(--bl),#1d4ed8);text-align:center}
+.pv-b{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:18px;align-items:center;padding:10px 16px;font-size:12px;color:var(--mu);pointer-events:none;flex-wrap:wrap}.pv-b b{display:block;color:var(--tx);font-size:16px}.pv-b small{display:block}.pbar{flex:1;min-width:80px;height:6px;border-radius:9px;background:#ffffff22}.pbar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--cy),var(--gr))}.pv-b .ok{color:var(--gr);font-weight:700;font-size:15px}
+.pv-z{position:absolute;left:12px;bottom:84px;padding:8px 12px;font-size:12px;pointer-events:none}.pv-z span{display:inline-block;margin-left:6px;padding:4px 10px;border-radius:6px;background:#3b82f633;border:1px solid var(--bl)}.pv-z .b{border-color:var(--gr);background:#10e08a22}.pv-z .c{border-color:var(--vi);background:#8b5cf622}
+#s3 .hud,#s3 .log{display:none}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gr);margin-right:6px}
+@media(max-width:860px){.pv-l,.pv-r,.pv-z{display:none}}
+.lbl{position:absolute;pointer-events:none;padding:2px 8px;font-size:11px;border-radius:99px;background:rgba(10,20,50,.78);border:1px solid #3b82f6;color:#fff;transform:translate(-50%,-100%);white-space:nowrap;display:none}.twin{position:absolute;left:12px;top:44px;padding:10px 14px;font-size:13px;pointer-events:none}
+.log2{position:absolute;right:12px;top:44px;max-width:290px;font-size:12px;padding:10px 12px;color:var(--cy);pointer-events:none}.plate{position:absolute;display:none;border:2px solid var(--cy);padding:2px 6px;font:700 13px monospace;background:#fff;color:#000;transform:translate(-50%,-50%);pointer-events:none}
+table{border-collapse:collapse}td{padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px}td button{background:var(--panel);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:4px 10px}input{background:#0b1030;color:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:30px}
+@media(max-width:860px){.hero,.shell,.main3d{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.phone{width:120px}nav .links{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+</style></head><body>
+<nav><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#22d3ee" stroke-width="1.6"><circle cx="16" cy="16" r="14" stroke="#8b5cf6"/><path d="M7 19l2-5h14l2 5v3H7z"/><circle cx="11" cy="22" r="1.6"/><circle cx="21" cy="22" r="1.6"/><path d="M11 8a7 7 0 0110 0M13 10.5a4 4 0 016 0"/></svg>PARKVISION AI</div><span class="uni">Parul University (logo placeholder)</span>
+<div class="links"><a href="#map" data-go="overview">Dashboard</a><a href="#map" data-go="3d">3D Campus View</a><a href="#map" data-go="ai">AI Detection</a><a href="#map" data-go="slots">Reservations</a><a href="#map" data-go="nav">Map</a><a href="#map" data-go="an">Analytics</a></div><div class="live"><i></i>System connected (DEMO)</div></nav>
+
+<header id="home" class="hero"><div>
+<h1>Smart Parking Space Detection and Availability Monitoring Using Artificial Intelligence</h1>
+<p class="sub">Park Smart. Drive Easy. Live Updates.</p>
+<p>AI reads campus camera feeds, marks each bay free or taken, and guides students to the nearest open space.</p>
+<a class="btn" href="#map" data-go="3d">View Live Parking Map</a><button class="btn ghost" id="demo">Watch Demo</button></div>
+<div class="stage" id="s1"><span class="tag">DEMO MODE · sample campus geometry</span>
+<div class="glass phone"><span>Available now</span><b id="ph">0</b><span>Nearest: <span id="phn">-</span></span></div></div></header>
+
+<div class="cards" id="features">
+<div class="glass"><h3>Satellite Integration</h3><p>Aerial map for campus context, not live vacancy.</p></div>
+<div class="glass"><h3>AI Detection</h3><p>YOLO + OpenCV classify each bay from camera views.</p></div>
+<div class="glass"><h3>Live Monitoring</h3><p>Occupancy and camera status with last-detected time.</p></div>
+<div class="glass"><h3>Smart Navigation</h3><p>GPS routing to the nearest vacant slot.</p></div>
+<div class="glass"><h3>Eco-Friendly Campus</h3><p>Less circling means less fuel and noise.</p></div></div>
+<div class="strip glass" id="how"><span>Parul University, Vadodara, Gujarat</span><span>Capture → Detect → Classify → Update → Navigate</span><span id="about">System: DEMO data, no live CCTV connected</span></div>
+
+<section class="dash" id="map"><div class="shell">
+<aside class="glass side" id="side"></aside>
+<div>
+<div class="stats">
+<div class="glass"><span>Total spaces</span><b id="t">0</b></div><div class="glass"><span>Available</span><b id="a" style="color:var(--gr)">0</b></div>
+<div class="glass"><span>Occupied</span><b id="o" style="color:var(--rd)">0</b></div><div class="glass"><span>Occupancy</span><b id="p">0%</b></div></div>
+<div class="panel show" data-p="3d"><div class="zf" id="zf"></div>
+<div class="main3d"><div class="stage" id="s2" style="height:min(460px,60vh)"><span class="tag">DEMO data · hover a free slot for the AI route, click to select</span></div>
+<div class="glass info" id="info"><h4>Select a slot</h4><span style="color:var(--mu)">Click any glowing bay in the 3D view to see its details.</span><div style="margin-top:14px"><button class="btn" id="res" style="display:none">Reserve this slot</button></div></div></div></div>
+<div class="panel" data-p="bmw"><div class="zf" id="bc"><button data-c="orbit">Showroom orbit</button><button data-c="chase" class="on">Chase zoom</button><button data-c="cockpit">Cockpit</button><button data-c="top">Top view</button><button id="bp">Replay</button><button id="bs">Slow motion</button></div>
+<div class="stage" id="s3" style="height:min(580px,70vh)"><span class="tag">DEMO simulation · BMW-style sedan (procedural model)</span><div class="glass log" id="blog"></div><div class="hud"><div class="glass">Gear<b id="hg">P</b></div><div class="glass">Speed<b id="hv">0</b>km/h</div><div class="glass">Steering<b id="hs">0°</b></div><div class="glass">Rear sensor<b id="hr">-</b></div></div></div></div>
+<div class="panel glass" data-p="overview"><h3>Overview</h3><p style="color:var(--mu)">Zone utilization (demo data)</p><div class="bars" id="bars"></div><br></div>
+<div class="panel glass" data-p="ai"><h3>AI Detection</h3><p style="color:var(--mu)">Upload a parking image to run YOLO on the FastAPI backend (see README, POST /detect).</p><input type="file" id="f" accept="image/*,video/*"> <div id="fr" style="margin-top:10px;color:var(--mu)">No file chosen yet.</div></div>
+<div class="panel glass" data-p="cam"><h3>Camera Monitoring</h3><p>CAM-01 North Gate · <b style="color:var(--ye)">DEMO</b> · not connected</p><p style="color:var(--mu)">Add a real RTSP or video URL in the backend .env.</p></div>
+<div class="panel glass" data-p="soon"><h3 id="st">Section</h3><p style="color:var(--mu)">This section is scaffolded in the full-stack zip (Next.js pages + Supabase tables).</p></div>
+</div></div></section>
+<footer id="contact">PARKVISION AI · Major project · Parul University · Demo build, university logo to be added from official asset</footer>
+<div class="toast" id="toast"></div>
+<script>
+const $=q=>document.querySelector(q),toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const Z=['A','B','C','D'],slots=[];
+Z.forEach((z,zi)=>{for(let i=0;i<14;i++){const r=rnd(),s=r<.18?'reserved':r<.58?'occupied':'vacant';slots.push({id:z+'-'+String(i+1).padStart(2,'0'),zone:z,status:s,conf:s=='reserved'?1:+(0.86+rnd()*.13).toFixed(2),src:s=='reserved'?'Admin config':'DEMO camera '+(zi+1),at:new Date(Date.now()-rnd()*9e5).toLocaleTimeString(),zi,i})}});
+function stats(){const v=slots.filter(s=>s.status=='vacant').length,o=slots.filter(s=>s.status=='occupied').length;$('#t').textContent=slots.length;$('#a').textContent=v;$('#o').textContent=o;$('#p').textContent=Math.round((slots.length-v)/slots.length*100)+'%';$('#ph').textContent=v;$('#phn').textContent=slots.find(s=>s.status=='vacant').id;
+$('#bars').innerHTML=Z.map(z=>{const l=slots.filter(s=>s.zone==z),u=Math.round(l.filter(s=>s.status!='vacant').length/l.length*100);return `<div style="height:${u}%"><small>${z} ${u}%</small></div>`}).join('')}
+const col={vacant:0x10e08a,occupied:0xff4d6d,reserved:0xfbbf24};
+const CG=(()=>{const X=(pts,w)=>{const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));const g=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2});g.translate(0,0,-w/2);g.rotateY(-Math.PI/2);return g};
+return{body:[X([[1.15,.35],[1.15,.98],[1.7,.92],[2.15,.78],[2.25,.6],[2.25,.35]],1.8),X([[-2.25,.35],[-2.25,.62],[-2.2,.92],[-1.55,.98],[-1.55,.35]],1.8),X([[-1.55,.35],[-1.55,.9],[1.15,.9],[1.15,.35]],1.8)],glass:X([[-1.55,.9],[-1.5,1],[-.9,1.45],[.4,1.45],[1.1,1],[1.15,.9]],1.62),roof:new THREE.BoxGeometry(1.66,.05,1.3),lamp:new THREE.BoxGeometry(1.4,.1,.05),wheel:new THREE.CylinderGeometry(.36,.36,.25,14).rotateZ(Math.PI/2)}})();
+const GM=new THREE.MeshStandardMaterial({color:0x0d1626,metalness:.6,roughness:.05}),WM=new THREE.MeshStandardMaterial({color:0x0a0a12}),LM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1}),TM=new THREE.MeshStandardMaterial({color:0xff2040,emissive:0xff1030,emissiveIntensity:1});
+function carMesh(c){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:c,metalness:.7,roughness:.3});CG.body.forEach(b=>g.add(new THREE.Mesh(b,m)));g.add(new THREE.Mesh(CG.glass,GM));const r=new THREE.Mesh(CG.roof,m);r.position.set(0,1.47,-.25);g.add(r);g.w=[];
+[[-.9,1.4],[.9,1.4],[-.9,-1.4],[.9,-1.4]].forEach(([x,z],i)=>{const w=new THREE.Group();w.position.set(x,.35,z);w.add(new THREE.Mesh(CG.wheel,WM));g.add(w);if(i<2)g.w.push(w)});
+const h=new THREE.Mesh(CG.lamp,LM);h.position.set(0,.72,2.22);g.add(h);const t=new THREE.Mesh(CG.lamp,TM);t.position.set(0,.85,-2.24);g.add(t);return g}
+function scene(el,interactive){
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0xa9d4ff);S.fog=new THREE.Fog(0xcfe6ff,70,170);const C=new THREE.PerspectiveCamera(45,1,.1,200);
+S.add(new THREE.HemisphereLight(0xcfe8ff,0x6a6f88,1.15));const L=new THREE.DirectionalLight(0xfff2d8,1.1);L.position.set(-10,16,8);S.add(L);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(200,160),new THREE.MeshStandardMaterial({color:0x4f7d45,roughness:1}));g.rotation.x=-Math.PI/2;S.add(g);
+const bx=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);S.add(m)};
+const palm=(x,z)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,3,8),new THREE.MeshStandardMaterial({color:0x7a5a3a}));t.position.set(x,1.5,z);S.add(t);for(let k=0;k<7;k++){const g=new THREE.Group();g.position.set(x,3,z);g.rotation.y=k*.9;const l=new THREE.Mesh(new THREE.BoxGeometry(2,.04,.3),new THREE.MeshStandardMaterial({color:0x2f7d3a}));l.position.x=1;l.rotation.z=-.35;g.add(l);S.add(g)}};
+const mk2=c=>{const g=carMesh(c);g.scale.setScalar(.45);S.add(g);return g};
+const labs=[],BL=[],tx0=document.createElement('canvas');tx0.width=tx0.height=64;{const x=tx0.getContext('2d');x.fillStyle='#e9e4d8';x.fillRect(0,0,64,64);x.fillStyle='#2b4a72';for(let i=0;i<2;i++)for(let j=0;j<2;j++)x.fillRect(6+i*30,8+j*28,22,16)}
+const wt=new THREE.CanvasTexture(tx0);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
+const bld=(x,z,w,h,d,c,nm)=>{const t=wt.clone();t.needsUpdate=true;t.repeat.set(Math.ceil(w/3),Math.ceil(h/3));const s=new THREE.MeshStandardMaterial({map:t,color:c,roughness:.8}),r=new THREE.MeshStandardMaterial({color:0x8a8f99,roughness:.9}),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[s,s,r,r,s,s]);m.position.set(x,h/2,z);S.add(m);BL.push([x,z,w/2+1.5,d/2+1.5]);if(nm)labs.push([nm,new THREE.Vector3(x,h+1.2,z)])};
+[[-22,-16,9,6,8,0xe8dcc4],[-22,-30,9,8,8,0xb86b52,'Engineering'],[-22,-44,9,6,8,0xe8dcc4],[-22,-58,9,9,8,0xe8e8ee,'Science Block'],[22,-16,9,6,8,0xb86b52,'Hostel'],[22,-30,9,8,8,0xe8dcc4,'Library'],[22,-44,9,7,8,0xe8e8ee],[22,-58,9,9,8,0xb86b52],[0,-62,16,14,10,0xe8dcc4,'Admin Block'],[-38,-24,9,5,8,0xe8e8ee],[38,-24,9,5,8,0xe8dcc4],[-38,-42,9,7,8,0xb86b52],[38,-42,9,7,8,0xe8e8ee]].forEach(b=>bld(...b));
+const rd=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({color:0x5b5f70,roughness:.9}));m.rotation.x=-Math.PI/2;m.position.set(x,.015,z);S.add(m)};rd(34,15,0,2.2);rd(8,60,0,-40);rd(120,5,0,-10);
+const NT=380,tc=new THREE.InstancedMesh(new THREE.SphereGeometry(1,7,6),new THREE.MeshStandardMaterial({color:0x2f6f3a,roughness:1}),NT),tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.16,1,5),new THREE.MeshStandardMaterial({color:0x6b4a2e}),NT),dm=new THREE.Object3D();let nt=0;
+for(let i=0;i<4000&&nt<NT;i++){const x=(Math.random()-.5)*120,z=-9-Math.random()*62;if(Math.abs(x)<5||BL.some(b=>Math.abs(x-b[0])<b[2]&&Math.abs(z-b[1])<b[3]))continue;const s=.9+Math.random()*.9;dm.position.set(x,s*1.6+.9,z);dm.scale.set(s,s*1.1,s);dm.updateMatrix();tc.setMatrixAt(nt,dm.matrix);dm.position.set(x,.5,z);dm.scale.set(1,1.6+s,1);dm.updateMatrix();tk.setMatrixAt(nt,dm.matrix);nt++}
+tc.count=tk.count=nt;S.add(tc,tk);
+const lb=interactive?labs.concat([['Zone A',new THREE.Vector3(-8,2.5,-4)],['Zone B',new THREE.Vector3(6,2.5,-4)],['Zone C',new THREE.Vector3(-8,2.5,5)],['Zone D',new THREE.Vector3(6,2.5,5)]]).map(([n,v])=>{const d=document.createElement('div');d.className='lbl';d.textContent=n;el.appendChild(d);return[d,v]}):[];
+let tw=null;if(interactive){tw=document.createElement('div');tw.className='glass twin';el.appendChild(tw)}
+S.userData.lab=()=>{const w=el.clientWidth,h=el.clientHeight;lb.forEach(([d,v])=>{const p=v.clone().project(C);d.style.display=p.z<1?'block':'none';d.style.left=(p.x*.5+.5)*w+'px';d.style.top=(-p.y*.5+.5)*h+'px'});
+if(tw){const v=slots.filter(s=>s.status=='vacant').length,k=v+'/'+slots.length;if(tw._k!=k){tw._k=k;tw.innerHTML='<b>Campus digital twin</b><br>Free slots <b style="color:#10e08a">'+v+'</b> of '+slots.length+'<br><small>Sample: 1,248 vehicles in today</small>'}}};bx(34,.15,.3,0xf2c230,0,.08,-6.6);bx(3,.05,26,0xc58b78,20,.03,1);
+
+for(let z=-9;z<=11;z++)bx(.08,1.1,.08,0xf2efe4,18,.55,z);bx(.06,.06,21,0xf2efe4,18,1,1);
+
+
+const meshes=[],mm={},grp=new THREE.Group();S.add(grp);
+slots.forEach(s=>{const x=(s.zi%2?1:-1)*(1.6+ (s.i%7)*1.25)*(s.zi%2?1:1)+(s.zi%2?4:-4)*0, X=(s.zi%2?2:-12)+(s.i%7)*1.7, Z0=(s.zi<2?-4:3)+(s.i<7?0:2.6);
+const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,2.2),new THREE.MeshStandardMaterial({color:col[s.status],emissive:col[s.status],emissiveIntensity:.9}));m.position.set(X,.05,Z0);m.userData=s;s.mesh=m;mm[s.id]=m;grp.add(m);meshes.push(m);
+if(s.status=='occupied'){const c=carMesh([0x15171c,0xe5e7eb,0x6b7380,0x2a4a7a,0x8a1f2b][(s.i+s.zi)%5]);c.scale.setScalar(.45);c.position.set(X,0,Z0);c.rotation.y=s.i%3?0:Math.PI;grp.add(c)}});
+const beam=new THREE.Mesh(new THREE.PlaneGeometry(30,.5),new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.35,side:2}));beam.rotation.x=-Math.PI/2;beam.position.y=.2;S.add(beam);
+let ry=.5,rx=.72,d=40,drag=0,px=0,py=0,sel=null;
+function sz(){const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}addEventListener('resize',sz);sz();
+const cv=R.domElement;
+if(interactive){cv.onpointerdown=e=>{drag=1;px=e.clientX;py=e.clientY;cv._m=0};addEventListener('pointerup',()=>drag=0);
+cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-px,dy=e.clientY-py;if(Math.abs(dx)+Math.abs(dy)>2)cv._m=1;ry-=dx*.005;rx=Math.max(.15,Math.min(1.4,rx+dy*.005));px=e.clientX;py=e.clientY};
+cv.addEventListener('wheel',e=>{e.preventDefault();d=Math.max(10,Math.min(70,d+e.deltaY*.02))},{passive:false});
+cv.onclick=e=>{if(cv._m)return;const r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,C);const h=rc.intersectObjects(meshes.filter(m=>m.visible))[0];if(h)pick(h.object.userData)}}
+function pick(s){sel=s;meshes.forEach(m=>m.scale.y=1);s.mesh.scale.y=6;$('#info').innerHTML=`<h4>Slot ${s.id}</h4><dl><dt>Zone</dt><dd>${s.zone}</dd><dt>Status</dt><dd style="color:#${col[s.status].toString(16)}">${s.status}</dd><dt>Source</dt><dd>${s.src}</dd><dt>Confidence</dt><dd>${Math.round(s.conf*100)}%</dd><dt>Updated</dt><dd>${s.at}</dd></dl><div style="margin-top:14px"><button class="btn" id="res" ${s.status!='vacant'?'style="display:none"':''}>Reserve this slot</button></div>`;
+const b=$('#res');if(b)b.onclick=()=>{reserve(s);pick(s)}}
+S.userData.filter=z=>meshes.forEach(m=>m.visible=!z||m.userData.zone==z);el._s=S;
+const road=new THREE.Mesh(new THREE.PlaneGeometry(40,1.7),new THREE.MeshStandardMaterial({color:0x4a4d63,roughness:.9}));road.rotation.x=-Math.PI/2;road.position.set(2,.02,.8);S.add(road);
+const say=m=>{const e=$('#ai');if(interactive&&e)e.textContent=m},E={x:16,z:.8},used=new Set(),parked=[];
+let car=null,path=null,idx=0,fr=0,mode='idle',tg=null,lt=0,it=0;
+const paint=(s,t=s.status)=>{const m=mm[s.id];m.material.color.setHex(col[t]);m.material.emissive.setHex(col[t]);m.scale.y=1};
+function mk(c){const g=new THREE.Group(),M=(w,h,d,k,e)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:k,metalness:.8,roughness:.2,emissive:e||0,emissiveIntensity:.7}));
+const b=M(1,.32,1.9,c);b.position.y=.3;const t=M(.8,.28,1,0x0a0f2a);t.position.set(0,.6,-.1);const hl=M(.8,.08,.05,0xffffff,0xffffff);hl.position.set(0,.34,.95);const tl=M(.8,.06,.05,0xff2040,0xff2040);tl.position.set(0,.34,-.95);g.add(b,t,hl,tl);g.w=[];
+[[-.52,.62],[.52,.62],[-.52,-.62],[.52,-.62]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.18,12),new THREE.MeshStandardMaterial({color:0x111111}));w.rotation.z=Math.PI/2;const p=new THREE.Group();p.position.set(x,.22,z);p.add(w);g.add(p);g.w.push(p)});
+const u=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.2),new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.35}));u.rotation.x=-Math.PI/2;u.position.y=.03;g.add(u);S.add(g);return g}
+function plan(s){const m=s.mesh?mm[s.id].position:null,sg=m.z<.8?-1:1,P0={x:m.x-3.2,z:.8},P1={x:P0.x+2.4,z:.8},P2={x:m.x,z:m.z-sg*2.2},pts=[];
+for(let i=0;i<=20;i++)pts.push({x:E.x+(P0.x-E.x)*i/20,z:.8,r:0});
+for(let i=1;i<=40;i++){const t=i/40,u=1-t,f=(a,b,c,d)=>u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;pts.push({x:f(P0.x,P1.x,P2.x,m.x),z:f(P0.z,P1.z,P2.z,m.z),r:1})}return pts}
+function drive(s){if(mode!='idle'||s.status!='vacant'||used.has(s.id)){toast('Car is busy or slot is not free');return}clr();mode='scan';tg=s;paint(s,'reserved');say('AI scanning slot '+s.id+'...');
+setTimeout(()=>{if(mode!='scan')return;path=plan(s);car=mk2([0x15171c,0xe5e7eb,0x6b7380][parked.length%3]);car.position.set(E.x,0,E.z);car.rotation.y=-Math.PI/2;idx=0;fr=0;mode='drive';say('Path planned: '+path.length+' waypoints')},900)}
+function auto(){const c=slots.filter(s=>s.status=='vacant'&&!used.has(s.id));if(!c.length){toast('Lot is full');return}
+const L=s=>plan(s).reduce((a,p,i,r)=>i?a+Math.hypot(p.x-r[i-1].x,p.z-r[i-1].z):0,0);drive(c.reduce((b,s)=>L(s)<L(b)?s:b))}
+function done(){const s=tg;if(interactive){s.status='occupied';paint(s);stats();pick(s);toast('Parked in '+s.id)}else{used.add(s.id);paint(s,'occupied')}parked.push({car,s});say('Parked in '+s.id+' - steering 0 deg');car=null;path=null;mode='idle';it=0}
+function reset(){parked.forEach(p=>{S.remove(p.car);if(interactive)p.s.status='vacant';paint(p.s)});if(car){S.remove(car);if(tg)paint(tg);car=null}parked.length=0;used.clear();mode='idle';path=null;it=0;if(interactive){stats();say('Lot reset')}}
+function step(dt){const p=path;let a=p[idx],d=(a.r?2.6:8)*dt;
+while(d>0&&idx<p.length-1){const b=p[idx+1],l=Math.hypot(b.x-p[idx].x,b.z-p[idx].z)||1e-6,rem=l*(1-fr);if(d<rem){fr+=d/l;d=0}else{d-=rem;idx++;fr=0}}
+if(idx>=p.length-1){done();return}a=p[idx];const b=p[idx+1],k=a.r?-1:1,tx=(b.x-a.x)*k,tz=(b.z-a.z)*k;
+car.position.set(a.x+(b.x-a.x)*fr,0,a.z+(b.z-a.z)*fr);let df=Math.atan2(tx,tz)-car.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));car.rotation.y+=df*Math.min(1,dt*8);
+const sa=Math.max(-.6,Math.min(.6,df*1.4*k));car.w[0].rotation.y=car.w[1].rotation.y=sa;say((a.r?'Reversing into ':'Driving to ')+tg.id+' - steering '+Math.round(sa*57)+' deg')}
+const gh=new THREE.Mesh(new THREE.BoxGeometry(.95,.35,1.9),new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.35})),ln=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff4d9d}));gh.visible=ln.visible=false;ln.frustumCulled=false;S.add(gh,ln);let hv=null;
+function clr(){if(hv){paint(hv);hv=null}gh.visible=ln.visible=false}
+if(interactive){cv.addEventListener('pointerleave',clr);cv.addEventListener('pointermove',e=>{if(drag||mode!='idle'){clr();return}const r=cv.getBoundingClientRect(),v=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(v,C);const h=rc.intersectObjects(meshes.filter(m=>m.visible))[0],s=h&&h.object.userData;
+if(!s||s.status!='vacant'){clr();return}if(hv===s)return;clr();hv=s;const m=mm[s.id];m.material.color.setHex(0xff4d9d);m.material.emissive.setHex(0xff4d9d);m.scale.y=3;
+ln.geometry.setFromPoints(plan(s).map(p=>new THREE.Vector3(p.x,.15,p.z)));ln.visible=gh.visible=true;gh.position.set(m.position.x,.3,m.position.z);gh.rotation.y=m.position.z<.8?0:Math.PI;say('Preview: AI path to '+s.id+' (click to select)')})}
+const op=pick;pick=s=>{op(s);if(interactive&&s.status=='vacant'){const b=document.createElement('button');b.className='btn';b.textContent='Park car here (AI)';b.onclick=()=>drive(s);$('#info').appendChild(b)}};
+S.userData.drive=drive;S.userData.auto=auto;S.userData.reset=reset;
+S.userData.tick=t=>{const dt=Math.min(.05,(t-lt)/1000);lt=t;S.userData.fc=S.userData.follow&&car?car.position:null;if(mode=='drive')step(dt);else if(!interactive&&mode=='idle'){if(!it)it=t;if(t-it>2200){parked.length>=3?reset():auto();it=0}}};
+(function a(t){requestAnimationFrame(a);if(!interactive&&!drag)ry+=.002;S.userData.tick&&S.userData.tick(t);S.userData.lab&&S.userData.lab();const T=S.userData.fc||{x:0,z:-10};C.position.set(T.x+Math.sin(ry)*d*Math.cos(rx),Math.sin(rx)*d,T.z+Math.cos(ry)*d*Math.cos(rx));C.lookAt(T.x,0,T.z);beam.position.z=Math.sin(t*.0008)*10;R.render(S,C)})(0);return S}
+stats();scene($('#s1'),false);const S2=scene($('#s2'),true);
+const bar=document.createElement('div');bar.className='zf';bar.innerHTML='<button id="ba">AI auto-park</button><button id="bf">Follow car</button><button id="br">Reset lot</button><span id="ai" style="align-self:center;color:var(--cy);font-size:13px">AI ready: hover a green slot to preview its route</span>';$('#zf').after(bar);
+$('#ba').onclick=()=>S2.userData.auto();$('#br').onclick=()=>S2.userData.reset();$('#bf').onclick=e=>{const o=S2.userData.follow=!S2.userData.follow;e.currentTarget.classList.toggle('on',o);toast(o?'Camera follows the car':'Free camera')};
+$('#zf').innerHTML=['All',...Z].map((z,i)=>`<button class="${i?'':'on'}" data-z="${i?z:''}">${i?'Zone '+z:'All zones'}</button>`).join('');
+$('#zf').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#zf button').forEach(x=>x.classList.remove('on'));b.classList.add('on');S2.userData.filter(b.dataset.z)};
+const nav=[['3d','3D Campus View'],['bmw','BMW Parking Cinema'],['gate','Entry and Exit'],['overview','Overview'],['ai','AI Detection'],['cam','Camera Monitoring'],['nav','Satellite Map'],['slots','Parking Slots'],['nav','Smart Navigation'],['an','Analytics'],['users','User Management'],['set','Settings']];
+$('#side').innerHTML=nav.map((n,i)=>`<button data-k="${n[0]}" data-n="${n[1]}" class="${i?'':'on'}">${n[1]}</button>`).join('');
+function go(k,n){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.dataset.p==k));document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.k==k));if(k=='soon')$('#st').textContent=n;if(typeof PR!='undefined'&&PR[k])PR[k]()}
+$('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#side button').forEach(x=>x.classList.remove('on'));b.classList.add('on');go(b.dataset.k,b.dataset.n)};
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>go(a.dataset.go,''));
+$('#demo').onclick=()=>{$('#map').scrollIntoView();toast('Demo: tap a green slot, then Reserve')};
+(function(){
+const el=$('#s3'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x1b2033);S.fog=new THREE.Fog(0x1b2033,20,60);const C=new THREE.PerspectiveCamera(42,1,.1,100);
+try{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#9ec9ff');g.addColorStop(.5,'#e8eef8');g.addColorStop(.55,'#555a66');g.addColorStop(1,'#20232c');x.fillStyle=g;x.fillRect(0,0,512,256);x.fillStyle='#fff';[60,200,330,450].forEach(a=>x.fillRect(a,40,50,18));const tx=new THREE.CanvasTexture(c);tx.mapping=THREE.EquirectangularReflectionMapping;S.environment=new THREE.PMREMGenerator(R).fromEquirectangular(tx).texture}catch(e){}
+S.add(new THREE.AmbientLight(0x9aa6d8,1.1));const sl=new THREE.SpotLight(0xffffff,1.8,40,.6,.5);sl.position.set(0,12,-1);sl.target.position.set(0,0,-4);S.add(sl,sl.target);
+const p1=new THREE.PointLight(0x8b5cf6,1.6,45);p1.position.set(-8,6,6);const p2=new THREE.PointLight(0x22d3ee,1.3,45);p2.position.set(10,5,-4);S.add(p1,p2);
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(70,40),new THREE.MeshStandardMaterial({color:0x3b3f4d,roughness:.5,metalness:.2}));fl.rotation.x=-Math.PI/2;S.add(fl);
+const B=(w,h,d,c,x,y,z,e,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:e||0,emissiveIntensity:.9,roughness:.4,transparent:!!o,opacity:o||1}));m.position.set(x,y,z);S.add(m);return m};
+B(14,3,.3,0x4a4f66,0,1.5,-7.6,0x1b1b3a);B(13,.7,.9,0x2e6b34,0,.35,-7.0);
+{const tx=(w,h,f,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn(x);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true})};
+const a=new THREE.Mesh(new THREE.PlaneGeometry(4,1),tx(512,128,0,x=>{x.fillStyle='#d9d2c0';x.fillRect(0,0,512,128);x.fillStyle='#222';x.font='bold 52px sans-serif';x.textAlign='center';x.fillText('Parul University',256,78)}));a.position.set(0,2.2,-7.4);S.add(a);
+const b=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),tx(256,80,0,x=>{x.fillStyle='#fff';x.font='bold 54px sans-serif';x.textAlign='center';x.fillText('A-023',128,58)}));b.rotation.x=-Math.PI/2;b.position.set(0,.05,-2.3);S.add(b)}[-4.2,-1.4,1.4,4.2].forEach(x=>B(.08,.02,5.4,0xdddddd,x,.02,-4.5));
+B(2.6,.03,5.2,0xff4d6d,-2.8,.03,-4.5,0xff4d6d,.3);B(2.6,.03,5.2,0xff4d6d,2.8,.03,-4.5,0xff4d6d,.3);B(2.6,.03,5.2,0x10e08a,0,.03,-4.5,0x10e08a,.4);
+const fr=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.7,1.8,5.3)),new THREE.LineBasicMaterial({color:0x22d3ee,transparent:true}));fr.position.set(0,.9,-4.5);S.add(fr);
+function mk(col){const g=new THREE.Group(),M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.4},o||{})),A=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q},
+X=(pts,w,m)=>{const sh=new THREE.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));const ge=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2});ge.translate(0,0,-w/2);const q=new THREE.Mesh(ge,m);q.rotation.y=-Math.PI/2;g.add(q)};
+const pm=new THREE.MeshPhysicalMaterial({color:col,metalness:.85,roughness:.28,clearcoat:1,clearcoatRoughness:.04}),gl=M(0x0d1626,{transparent:true,opacity:.42,metalness:.6,roughness:.03}),dk=M(0x0a0a12),ch=M(0xd0d4dc,{metalness:1,roughness:.15}),lm=M(0xffffff,{emissive:0xffffff,emissiveIntensity:1.2}),tm=M(0xff2040,{emissive:0xff1030,emissiveIntensity:1.2}),rm=M(0xffffff,{emissive:0xffffff,emissiveIntensity:.1}),sm=M(0x2a2f45);
+X([[1.15,.35],[1.15,.98],[1.7,.92],[2.15,.78],[2.25,.6],[2.25,.35]],1.8,pm);X([[-2.25,.35],[-2.25,.62],[-2.2,.92],[-1.55,.98],[-1.55,.35]],1.8,pm);X([[-1.55,.35],[-1.55,.9],[1.15,.9],[1.15,.35]],1.8,pm);
+X([[-1.55,.9],[-1.5,1],[-.9,1.45],[.4,1.45],[1.1,1],[1.15,.9]],1.62,gl);A(1.66,.05,1.3,pm,0,1.47,-.25);
+[-1,1].forEach(s=>{A(.03,.035,2.7,ch,s*.96,.92,-.2);A(.1,.08,.18,pm,s*1.03,.98,.78);A(.03,.04,.22,ch,s*.96,.8,-.2);A(.04,.1,2.6,dk,s*.95,.4,-.2)});
+[-.4,.4].forEach(x=>{A(.5,.12,.55,sm,x,.6,-.35);A(.5,.75,.1,sm,x,1,-.65)});A(1.5,.12,.5,sm,0,.6,-1.2);A(1.5,.7,.1,sm,0,.95,-1.5);A(1.6,.28,.4,dk,0,.9,.72);A(.4,.22,.03,M(0x22d3ee,{emissive:0x22d3ee,emissiveIntensity:1}),0,1.1,.55);
+const sw=new THREE.Group();sw.position.set(-.4,1,.5);sw.rotation.x=-.45;const sp=new THREE.Group();sw.add(sp);sp.add(new THREE.Mesh(new THREE.TorusGeometry(.17,.02,8,20),dk),new THREE.Mesh(new THREE.BoxGeometry(.32,.025,.025),dk));g.add(sw);g.sp=sp;
+g.fw=[];[[-.9,1.4],[.9,1.4],[-.9,-1.4],[.9,-1.4]].forEach(([x,z],i)=>{const w=new THREE.Group();w.position.set(x,.35,z);const t=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.25,24),dk),r=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.27,20),ch);t.rotation.z=r.rotation.z=Math.PI/2;w.add(t,r);for(let k=0;k<5;k++){const sq=new THREE.Mesh(new THREE.BoxGeometry(.03,.4,.05),ch);sq.position.x=x>0?.14:-.14;sq.rotation.x=k*1.2566;w.add(sq)}g.add(w);if(i<2)g.fw.push(w)});
+A(.42,.34,.04,ch,-.22,.62,2.2);A(.42,.34,.04,ch,.22,.62,2.2);A(.34,.27,.05,dk,-.22,.62,2.22);A(.34,.27,.05,dk,.22,.62,2.22);
+[-.68,.68].forEach(x=>{A(.5,.1,.05,lm,x,.72,2.18);const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.012,6,16),lm);r.position.set(x,.72,2.22);g.add(r)});
+A(1.6,.08,.05,tm,0,.85,-2.22);A(.2,.07,.05,rm,-.7,.72,-2.22);A(.2,.07,.05,rm,.7,.72,-2.22);g.rm=rm;
+const u=new THREE.Mesh(new THREE.PlaneGeometry(2.2,4.8),new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.25}));u.rotation.x=-Math.PI/2;u.position.y=.03;g.add(u);S.add(g);return g}
+const n1=mk(0xe5e7eb);n1.position.set(-2.8,0,-4.5);const n2=mk(0x15151a);n2.position.set(2.8,0,-4.5);
+const E={x:13,z:1.6},P0={x:-4.6,z:1.6},P1={x:-2.4,z:1.6},P2={x:0,z:-.6},CC={x:0,z:-4.5},path=[];
+for(let i=0;i<=30;i++)path.push({x:E.x+(P0.x-E.x)*i/30,z:1.6,r:0});
+for(let i=0;i<=60;i++){const t=i/60,u=1-t,f=(a,b,c,d)=>u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;path.push({x:f(P0.x,P1.x,P2.x,CC.x),z:f(P0.z,P1.z,P2.z,CC.z),r:1})}
+const dg=new THREE.BufferGeometry().setFromPoints(path.map(p=>new THREE.Vector3(p.x,.06,p.z))),dots=new THREE.Points(dg,new THREE.PointsMaterial({color:0x4db3ff,size:.2}));S.add(dots);
+const bc=new THREE.Group();[-2.8,2.8].forEach(x=>[[.2,.35],[.5,.56]].forEach(([a,b])=>{const q=new THREE.Mesh(new THREE.RingGeometry(a,b,28),new THREE.MeshBasicMaterial({color:0xff9a1f,transparent:true,opacity:.85,side:2}));q.rotation.x=-Math.PI/2;q.position.set(x,.07,-1.9);bc.add(q)}));S.add(bc);
+const PL=path.reduce((a,p,i,r)=>i?a+Math.hypot(p.x-r[i-1].x,p.z-r[i-1].z):0,0).toFixed(1);
+function addSens(g){const s=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:0x3b9bff,transparent:true,opacity:.85,side:2});[0,Math.PI].forEach(a=>[1.7,2.05].forEach(r=>{const q=new THREE.Mesh(new THREE.RingGeometry(r,r+.06,40,1,a-.8,1.6),m);q.rotation.x=-Math.PI/2;q.position.y=.05;s.add(q)}));g.lid=[0,1,2].map(()=>{const q=new THREE.Mesh(new THREE.RingGeometry(2.6,2.65,48),new THREE.MeshBasicMaterial({color:0x4db3ff,transparent:true,opacity:.5,side:2}));q.rotation.x=-Math.PI/2;q.position.y=.04;s.add(q);return q});g.add(s);g.sens=s}
+let bmw,idx,fl2,mode,t0,pause,rev,cam='chase',slow=1,last=0,L=[],spd=0,sa=0,look=new THREE.Vector3();
+const log=m=>{L.push(m);L=L.slice(-4);$('#blog').innerHTML=L.map(x=>'- '+x).join('<br>')};
+function reset(){if(bmw)S.remove(bmw);bmw=mk(0x0b0c10);addSens(bmw);bmw.position.set(E.x,0,E.z);bmw.rotation.y=-Math.PI/2;idx=0;fl2=0;mode='show';t0=0;pause=0;rev=false;fr.material.color.setHex(0x22d3ee);L=[];log('Showroom: right-hand-drive sedan, glass roof view of the cabin')}
+function step(dt){let a=path[idx];if(a.r&&!rev){rev=true;pause=1;log('Gear R: AI aligns the rear between the two parked cars')}
+if(pause>0){pause-=dt;spd=0;return}
+let d=(a.r?1.8:6)*dt*slow;spd=a.r?1.8:6;
+while(d>0&&idx<path.length-1){const b=path[idx+1],l=Math.hypot(b.x-path[idx].x,b.z-path[idx].z),rem=l*(1-fl2);if(l<1e-6){idx++;fl2=0;continue}if(d<rem){fl2+=d/l;d=0}else{d-=rem;idx++;fl2=0}}
+if(idx>=path.length-1){mode='park';spd=0;fr.material.color.setHex(0x10e08a);log('Parked in the center bay, 0.5 m from the rear wall');return}
+a=path[idx];const b=path[idx+1],k=a.r?-1:1,tx=(b.x-a.x)*k,tz=(b.z-a.z)*k;bmw.position.set(a.x+(b.x-a.x)*fl2,0,a.z+(b.z-a.z)*fl2);
+if(tx||tz){let df=Math.atan2(tx,tz)-bmw.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));bmw.rotation.y+=df*Math.min(1,dt*8);sa=Math.max(-.6,Math.min(.6,df*1.4*k))}}
+function cams(t){const p=bmw.position,T=new THREE.Vector3(p.x,.8,p.z);let pos,c=mode=='show'?'orbit':cam;
+if(c=='orbit'){const a=t*.0004;pos=new THREE.Vector3(p.x+Math.sin(a)*8,2.8,p.z+Math.cos(a)*8)}
+else if(c=='chase')pos=new THREE.Vector3(p.x+2.6,2.4,p.z+6.2);else if(c=='top'){pos=new THREE.Vector3(0,20,2);T.set(0,0,-1.5)}
+else{pos=bmw.localToWorld(new THREE.Vector3(-.4,1.22,.15));T.copy(bmw.localToWorld(new THREE.Vector3(-.4,1.15,rev?-8:8)))}
+const q=c=='cockpit'?1:.07;C.position.lerp(pos,q);look.lerp(T,c=='cockpit'?1:.1);const fv=c=='cockpit'?72:42;if(C.fov!=fv){C.fov=fv;C.updateProjectionMatrix()}C.lookAt(look)}
+const ov=document.createElement('div');ov.innerHTML='<div class="glass pv-l"><b>Autonomous Parking (simulation)</b><div id="pl1"></div></div><div class="glass pv-r"><b>Slot A-023 Details</b><div><i class="dot"></i><span id="pr0">Available</span></div><dl><dt>Zone</dt><dd>Zone A</dd><dt>Dimensions</dt><dd>2.5 m x 5.0 m</dd><dt>AI confidence</dt><dd>96.4% (demo)</dd><dt>Vehicle detected</dt><dd id="pr2">No</dd></dl><div class="okb" id="pr3">Waiting</div></div><div class="glass pv-z">Parking Zones <span>A</span><span class="b">B</span><span class="c">C</span></div><div class="glass pv-b"><div><b>BMW 520d</b><small>Auto Parking Mode</small></div><div>Speed<b id="pb0">0 km/h</b></div><div>Steering<b id="pb1">Auto</b></div><div>Distance<b id="pb2">-</b></div><div class="pbar"><i id="pb3"></i></div><div class="ok" id="pb4"></div></div>';[...ov.children].forEach(c=>el.appendChild(c));el.querySelector('.tag').textContent='SIMULATION: no physical car is controlled; detection values are demo';
+let lst=-1;function upd(t){const st=mode=='show'?0:mode=='drive'?(rev?3:2):4,P=mode=='park'?100:mode=='show'?0:Math.round(idx/(path.length-1)*100);
+if(st!=lst){lst=st;$('#pl1').innerHTML=['Scanning surrounding vehicles...','Planning optimal path...','Adjusting direction...','Parking in progress...'].map((s,i)=>'<div class="'+(i<st?'ok':i==st?'ing':'')+'">'+(i<st?'✓ ':i==st?'● ':'○ ')+s+'</div>').join('')}
+$('#pb0').textContent=Math.round(spd*3.6)+' km/h';$('#pb1').textContent=Math.abs(sa)>.03?'Auto '+Math.round(sa*57)+'°':'Auto';const rp=bmw.position.z-Math.cos(bmw.rotation.y)*2.2;$('#pb2').textContent=(rev||mode=='park')&&rp<-1?Math.max(0,rp+7.2).toFixed(1)+' m':'-';
+$('#pb3').style.width=P+'%';$('#pb4').textContent=mode=='park'?'Parking Complete!':P+'%';$('#pr0').textContent=mode=='park'?'Occupied (simulated BMW)':'Available';$('#pr2').textContent=mode=='park'?'Yes':'No';$('#pr3').textContent=mode=='park'?'Parking Confirmed':'Parking in progress';
+bmw.lid.forEach((q,i)=>{const k=(t*.0006+i/3)%1;q.scale.setScalar(1+k*.9);q.material.opacity=.6*(1-k)})}
+reset();look.set(E.x,.8,E.z);C.position.set(E.x+6,3,E.z+6);
+new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h){R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}}).observe(el);
+$('#bc').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){cam=b.dataset.c;document.querySelectorAll('#bc [data-c]').forEach(x=>x.classList.toggle('on',x==b))}else if(b.id=='bp'){reset();toast('Replaying')}else if(b.id=='bs'){slow=slow==1?.35:1;b.classList.toggle('on',slow!=1)}};
+(function a(t){requestAnimationFrame(a);if(!el.offsetParent)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+if(mode=='show'){if(!t0)t0=t;const k=Math.min(1,(t-t0)/6000);bmw.rotation.y=-Math.PI/2+(k*k*(3-2*k))*Math.PI*2;if(k>=1){mode='drive';bmw.rotation.y=-Math.PI/2;log('AI scans 3 bays: left taken, right taken, centre free');log('Shortest route: '+PL+' m, then reverse in')}}
+else if(mode=='drive')step(dt);
+const rv=mode=='drive'&&path[idx].r;bmw.fw.forEach(w=>w.rotation.y=sa);bmw.sp.rotation.z=-sa*5;bmw.rm.emissiveIntensity=rv?2.2:.1;
+fr.material.opacity=.5+.5*Math.sin(t*.004);upd(t);bmw.sens.scale.setScalar(1+.04*Math.sin(t*.006));bc.scale.setScalar(1+.15*Math.sin(t*.005));dg.setDrawRange(Math.min(idx,path.length-1),1e4);dots.visible=mode=='drive';
+$('#hg').textContent=rv||rev&&mode=='drive'?'R':mode=='drive'?'D':'P';$('#hv').textContent=Math.round(spd*3.6);$('#hs').textContent=Math.round(sa*57)+'°';
+const rp=bmw.position.z-Math.cos(bmw.rotation.y)*2.2,dist=rp+7.2;$('#hr').textContent=(rev||mode=='park')&&rp<-1?Math.max(0,dist).toFixed(1)+' m':'-';
+cams(t);R.render(S,C)})(0);
+})();
+const PR={},bookings=[],users=[['Admin User','Administrator'],['Student 01','Student'],['Student 02','Student']];let API='http://localhost:8000',tgt=null,sfz='',img=null,polys=[],cur=[],file=null;
+try{API=localStorage.getItem('pvapi')||API}catch(x){}
+function setStatus(s,st){s.status=st;if(s.mesh){const c=col[st];s.mesh.material.color.setHex(c);s.mesh.material.emissive.setHex(c);s.mesh.scale.y=1}stats()}
+function reserve(s,name){if(s.status!='vacant'){toast('Slot '+s.id+' is not free');return}const nm=$('#nm'),b={id:'PV-'+Math.random().toString(36).slice(2,8).toUpperCase(),slot:s.id,name:name||(nm&&nm.value.trim())||'Student (demo)',exp:Date.now()+9e5,st:'Active'};bookings.unshift(b);setStatus(s,'reserved');toast('Booked '+s.id+' - '+b.id+' (15 min)')}
+function cancel(id){const b=bookings.find(x=>x.id==id);if(!b||b.st!='Active')return;b.st='Cancelled';const s=slots.find(x=>x.id==b.slot);if(s.status=='reserved')setStatus(s,'vacant');toast('Cancelled '+id)}
+setInterval(()=>{bookings.forEach(b=>{if(b.st=='Active'&&Date.now()>b.exp){b.st='Expired';const s=slots.find(x=>x.id==b.slot);if(s.status=='reserved')setStatus(s,'vacant')}})},5000);
+const pnl=(k,h)=>{const d=document.createElement('div');d.className='panel glass';d.dataset.p=k;d.innerHTML=h;document.querySelector('[data-p=overview]').before(d);return d};
+const ps=pnl('slots','<h3>Parking slots and reservations</h3><input id="nm" placeholder="Student name"><div class="zf" id="sf" style="margin-top:10px"></div><div id="st2" style="max-height:280px;overflow:auto"></div><h4>Bookings (15 min expiry)</h4><div id="bk"></div>');
+PR.slots=()=>{$('#sf').innerHTML=['All',...Z].map(z=>{const v=z=='All'?'':z;return '<button class="'+(v==sfz?'on':'')+'" data-z="'+v+'">'+z+'</button>'}).join('');
+$('#st2').innerHTML='<table width=100%>'+slots.filter(s=>!sfz||s.zone==sfz).map(s=>'<tr><td>'+s.id+'</td><td>'+s.status+'</td><td>'+Math.round(s.conf*100)+'%</td><td>'+(s.status=='vacant'?'<button data-r="'+s.id+'">Reserve</button>':'')+'</td></tr>').join('')+'</table>';
+$('#bk').innerHTML=bookings.length?'<table width=100%>'+bookings.map(b=>'<tr><td>'+b.id+'</td><td>'+b.slot+'</td><td>'+b.name+'</td><td>'+b.st+(b.st=='Active'?' until '+new Date(b.exp).toLocaleTimeString():'')+'</td><td>'+(b.st=='Active'?'<button data-x="'+b.id+'">Cancel</button>':'')+'</td></tr>').join('')+'</table>':'<span style="color:var(--mu)">No bookings yet.</span>'};
+ps.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)reserve(slots.find(s=>s.id==b.dataset.r));else if(b.dataset.x)cancel(b.dataset.x);else if(b.dataset.z!=null)sfz=b.dataset.z;PR.slots()};
+const XY=s=>{const m=s.mesh.position;return[(m.x+14)*22,(m.z+6)*30]},dd=s=>{const p=XY(s);return Math.abs(618-p[0])/22+Math.abs(p[1]-204)/30};
+const pn=pnl('nav','<h3>Satellite map and smart navigation</h3><div class="zf"><button data-n="gps">Locate me (GPS)</button><button data-n="near">Find nearest vacant</button><button data-n="res">Reserve it</button><span id="nt" style="align-self:center;color:var(--cy);font-size:13px"></span></div><svg id="mp" viewBox="0 0 640 380" style="width:100%;border-radius:14px;background:radial-gradient(circle at 30% 20%,#12307a,#050816)"></svg><p style="color:var(--mu);font-size:12px">Schematic of the demo campus. For real satellite imagery open satellite.html from the zip.</p>');
+PR.nav=()=>{let h='';slots.forEach(s=>{const p=XY(s),c='#'+col[s.status].toString(16).padStart(6,'0');h+='<rect x="'+(p[0]-14)+'" y="'+(p[1]-22)+'" width="28" height="44" rx="4" fill="'+c+'" fill-opacity=".45" stroke="'+c+'"/>'});
+h+='<circle cx="618" cy="204" r="8" fill="#22d3ee"/><text x="540" y="190" fill="#fff" font-size="12">You / entrance</text>';
+if(tgt){const p=XY(tgt);h+='<polyline points="618,204 '+p[0]+',204 '+p[0]+','+p[1]+'" fill="none" stroke="#ff4d9d" stroke-width="4" stroke-dasharray="8 6"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1s" repeatCount="indefinite"/></polyline>'}$('#mp').innerHTML=h};
+pn.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.n;
+if(k=='gps'){if(!navigator.geolocation){toast('GPS unavailable');return}navigator.geolocation.getCurrentPosition(p=>{$('#nt').textContent='GPS '+p.coords.latitude.toFixed(4)+', '+p.coords.longitude.toFixed(4)+' (demo map starts at the entrance)'},()=>toast('GPS blocked or unavailable'))}
+if(k=='near'){const v=slots.filter(s=>s.status=='vacant');if(!v.length){toast('No free slot');return}tgt=v.reduce((a,s)=>dd(s)<dd(a)?s:a);const d=dd(tgt);$('#nt').textContent='Nearest: '+tgt.id+' (Zone '+tgt.zone+') about '+Math.round(d)+' m, '+Math.round(d/1.4)+' s on foot'}
+if(k=='res'){if(!tgt){toast('Find a slot first');return}reserve(tgt)}PR.nav()};
+const pa=pnl('an','<h3>Analytics <small style="color:var(--ye)">live counts + sample history</small></h3><div id="ab"></div>');
+PR.an=()=>{const v=slots.filter(s=>s.status=='vacant').length,o=slots.filter(s=>s.status=='occupied').length,T=slots.length,pts=[18,24,40,62,78,85,74,66,70,58,40,22].map((h,i)=>(i*50+10)+','+(100-h)).join(' ');
+$('#ab').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px"><div><b>Occupancy today, 8am to 7pm (%)</b><svg viewBox="0 0 570 110"><polyline points="'+pts+'" fill="none" stroke="#22d3ee" stroke-width="3"/></svg><small style="color:var(--mu)">Peak around 1pm (sample data)</small></div><div><b>Available vs taken (live)</b><br><svg viewBox="0 0 42 42" width="140"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#ff4d6d" stroke-width="6"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#10e08a" stroke-width="6" stroke-dasharray="'+(v/T*100)+' 100" transform="rotate(-90 21 21)"/></svg><br>Free '+v+' / Occupied '+o+' / Reserved '+(T-v-o)+'</div><div><b>AI detection (sample)</b><br>Precision 0.94, recall 0.91<br><br><b>Entries / exits today (sample)</b><br>214 in, 187 out</div></div>'};
+const pu=pnl('users','<h3>User management <small style="color:var(--ye)">DEMO accounts</small></h3><div id="ul"></div><br><input id="un" placeholder="New student name"> <button class="btn" data-u="1" style="padding:8px 16px">Add student</button><h4>Reservation history</h4><div id="uh"></div>');
+PR.users=()=>{$('#ul').innerHTML='<table width=100%>'+users.map(u=>'<tr><td>'+u[0]+'</td><td>'+u[1]+'</td><td>'+(u[1]=='Administrator'?'All pages':'Map, reserve, own bookings')+'</td></tr>').join('')+'</table>';$('#uh').innerHTML=bookings.map(b=>b.id+' - '+b.slot+' - '+b.name+' - '+b.st).join('<br>')||'No reservations yet.'};
+pu.onclick=e=>{if(e.target.dataset.u){const v=$('#un').value.trim();if(!v){toast('Enter a name');return}users.push([v,'Student']);$('#un').value='';PR.users()}};
+const pt=pnl('set','<h3>Settings</h3><label>Detection API URL <input id="au" size="30"></label> <button class="btn" data-s="1" style="padding:8px 16px">Save</button><p style="color:var(--mu)">Mode: DEMO (sample slots). Live mode needs the FastAPI backend, camera feeds and verified slot polygons.</p>');
+PR.set=()=>{$('#au').value=API};pt.onclick=e=>{if(e.target.dataset.s){API=$('#au').value.trim()||API;try{localStorage.setItem('pvapi',API)}catch(x){}toast('Saved')}};
+const dr=()=>{const c=$('#cv2');if(!c||!img)return;const x=c.getContext('2d');x.drawImage(img,0,0);x.lineWidth=3;polys.forEach(p=>{x.strokeStyle=p.c||'#22d3ee';x.beginPath();p.pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.stroke();x.fillStyle=x.strokeStyle;x.fillText(p.id,p.pts[0][0],p.pts[0][1]-4)});x.strokeStyle='#fbbf24';x.beginPath();cur.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()};
+$('#f').onchange=e=>{file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){$('#fr').textContent=file.name+' is a video: send it to the backend; polygons need an image frame.';return}
+img=new Image();img.onload=()=>{polys=[];cur=[];$('#fr').innerHTML='<canvas id="cv2" style="max-width:100%;border:1px solid var(--line);border-radius:10px;cursor:crosshair"></canvas><div class="zf" style="margin-top:8px"><button data-d="close">Close slot</button><button data-d="clear">Clear</button><button data-d="run">Run detection (backend)</button></div><div id="dh" style="color:var(--mu);font-size:13px">Click the image to outline each bay, then Close slot. Bays are named A-01, A-02 and so on.</div>';
+const c=$('#cv2');c.width=img.width;c.height=img.height;c.getContext('2d').font='bold '+Math.max(14,img.width/50)+'px sans-serif';dr();c.onclick=ev=>{const r=c.getBoundingClientRect();cur.push([(ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height]);dr()}};img.src=URL.createObjectURL(file)};
+$('#fr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.d;
+if(k=='close'){if(cur.length<3){toast('Add at least 3 points');return}if(polys.length>=slots.length){toast('All slots used');return}polys.push({id:slots[polys.length].id,pts:cur});cur=[];dr()}
+if(k=='clear'){polys=[];cur=[];dr()}
+if(k=='run'){if(!polys.length){toast('Outline at least one slot');return}const fd=new FormData();fd.append('file',file);fd.append('slots',JSON.stringify(polys.map(p=>({id:p.id,polygon:p.pts}))));$('#dh').textContent='Processing...';
+try{const r=await fetch(API+'/detect',{method:'POST',body:fd});if(!r.ok)throw 0;const j=await r.json();j.slots.forEach(d=>{const s=slots.find(x=>x.id==d.id),p=polys.find(x=>x.id==d.id);if(s){s.conf=d.confidence||s.conf;s.src='Backend detection';s.at=new Date().toLocaleTimeString();setStatus(s,d.status)}if(p)p.c=d.status=='vacant'?'#10e08a':'#ff4d6d'});dr();$('#dh').textContent=j.vehicles+' vehicles found, dashboard slots updated.';toast('Detection applied')}
+catch(x){$('#dh').textContent='Could not reach the backend at '+API+'. Run it from the zip (uvicorn main:app) and open index.html locally; a hosted page cannot call localhost.'}}};
+const sessions=[];
+const pg=pnl('gate','<h3>BMW entry and exit (simulation)</h3><div class="zf"><button data-g="in">Simulate entry</button><button data-g="out">Simulate exit</button><label style="align-self:center;font-size:13px"><input type="checkbox" id="gp" checked> Payments enabled</label></div><div class="stage" id="s4" style="height:min(480px,62vh)"><span class="tag">SIMULATION: plate reading and payment are demo, no real gate is controlled</span><div class="glass log2" id="g4"></div><div class="plate" id="gpl">GJ06 BM 5200</div></div><h4>Parking sessions (demo clock: 1 s = 10 min, Rs 20 per hour)</h4><div id="gt"></div>');
+PR.gate=()=>{$('#gt').innerHTML=sessions.length?'<table width=100%><tr><td>Plate</td><td>Slot</td><td>Entry</td><td>Exit</td><td>Duration</td><td>Fee</td><td>Status</td></tr>'+sessions.map(s=>'<tr><td>'+s.plate+'</td><td>'+s.slot+'</td><td>'+new Date(s.in).toLocaleTimeString()+'</td><td>'+(s.out?new Date(s.out).toLocaleTimeString():'-')+'</td><td>'+(s.out?s.mins+' min':'-')+'</td><td>'+(s.out?'Rs '+s.fee:'-')+'</td><td>'+(s.out?s.pay:'Parked')+'</td></tr>').join('')+'</table>':'<span style="color:var(--mu)">No sessions yet. Run Simulate entry.</span>'};
+(function(){
+const el=$('#s4'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x0a0f24);S.fog=new THREE.Fog(0x0a0f24,18,55);const C=new THREE.PerspectiveCamera(45,1,.1,100);C.position.set(-4,3.2,9);C.lookAt(1,1,0);
+S.add(new THREE.HemisphereLight(0x7788bb,0x111122,1.1));const pl=new THREE.PointLight(0x3b82f6,2.2,24);pl.position.set(0,4,3);S.add(pl);
+const B=(w,h,d,c,x,y,z,e)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,emissive:e||0,roughness:.5}));m.position.set(x,y,z);S.add(m);return m};
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(70,34),new THREE.MeshStandardMaterial({color:0x151a2e,roughness:.3,metalness:.5}));fl.rotation.x=-Math.PI/2;S.add(fl);B(60,.02,5,0x222842,0,.02,0);for(let x=-26;x<26;x+=4)B(1.6,.02,.12,0xdddddd,x,.04,0);
+B(1.2,2.2,1.4,0x1b2340,0,1.1,2.9,0x0b1a55);B(1.25,.1,1.45,0x3b82f6,0,2.25,2.9,0x3b82f6);B(.3,1.1,.3,0x2a2f45,0,.55,1.9);
+const pv=new THREE.Group();pv.position.set(0,1.1,1.9);S.add(pv);const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,4),new THREE.MeshStandardMaterial({color:0xd0202a,emissive:0x400008}));arm.position.z=-2;pv.add(arm);[0,1,2,3].forEach(i=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.125,.125,.5),new THREE.MeshBasicMaterial({color:0xffffff}));w.position.z=-.5-i;pv.add(w)});
+B(.15,3,.15,0x333844,-1.2,1.5,2.9);const cam=B(.9,.3,.3,0xcfd3da,-1.2,3.1,2.9);cam.lookAt(-3.2,.8,0);
+let car,ph='idle',kind='',t=0,si=0,steps=[],cur=null,L=[],bar=0,idle=0;
+const lg=m=>{L.push(m);L=L.slice(-7);$('#g4').innerHTML=L.join('<br>')};
+const plt=()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d');x.fillStyle='#f5f5f5';x.fillRect(0,0,128,32);x.fillStyle='#111';x.font='bold 20px monospace';x.textAlign='center';x.fillText('GJ06 BM 5200',64,23);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})};
+function mkcar(){if(car)S.remove(car);car=carMesh(0x0b0c10);const gm=new THREE.MeshStandardMaterial({color:0x050508});[-.22,.22].forEach(x=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.04),gm);m.position.set(x,.62,2.27);car.add(m)});
+const a=new THREE.Mesh(new THREE.PlaneGeometry(.5,.125),plt());a.position.set(0,.45,2.3);car.add(a);const b=new THREE.Mesh(new THREE.PlaneGeometry(.5,.125),plt());b.position.set(0,.5,-2.3);b.rotation.y=Math.PI;car.add(b);
+const hl=new THREE.PointLight(0xffffff,1.3,10);hl.position.set(0,.8,3.2);car.add(hl);car.rotation.y=Math.PI/2;car.position.set(-16,0,0);S.add(car)}
+function run(k){if(ph!='idle'){toast('Gate is busy');return}if(k=='out'&&!sessions.some(s=>!s.out)){toast('No parked car: run an entry first');return}if(k=='in'&&sessions.some(s=>!s.out)){toast('BMW is already parked: run exit');return}
+if(k=='in'&&!slots.some(s=>s.status=='vacant')){toast('Lot is full');return}kind=k;mkcar();ph='arrive';t=0;si=0;L=[];lg(k=='in'?'Entry camera detects an approaching vehicle':'Exit camera detects an approaching vehicle')}
+function setup(){const P='GJ06 BM 5200';if(kind=='in'){steps=[[.6,'Number plate recognised: '+P+' (demo)'],[1.6,'Checking available parking slots...'],[2.6,()=>{const s=slots.find(x=>x.status=='vacant');cur={plate:P,slot:s.id,in:Date.now()};sessions.push(cur);setStatus(s,'occupied');PR.gate();lg('Vehicle registered, entry time saved, slot '+s.id+' assigned')}],[3.6,'Access approved: barrier opening']]}
+else{steps=[[.6,'Number plate recognised: '+P+' (demo)'],[1.6,()=>{cur=sessions.find(s=>!s.out);cur.mins=Math.round((Date.now()-cur.in)/1000*10);const h=Math.max(1,Math.ceil(cur.mins/60));cur.fee=h*20;cur.pay=$('#gp').checked?'Paid (demo)':'Payment disabled';lg('Session found: '+cur.mins+' min, fee Rs '+cur.fee)}],[2.6,()=>lg(cur.pay=='Paid (demo)'?'Payment recorded':'Payment not enabled, exit is free')],[3.6,()=>{cur.out=Date.now();const s=slots.find(x=>x.id==cur.slot);setStatus(s,'vacant');PR.gate();lg('Exit approved, slot '+cur.slot+' released automatically')}]]}}
+new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h){R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}}).observe(el);
+pg.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.g)run(b.dataset.g)};
+let last=0;(function a(tm){requestAnimationFrame(a);if(!el.offsetParent)return;const dt=Math.min(.05,(tm-last)/1000);last=tm;
+if(ph=='arrive'){car.position.x+=5*dt;if(car.position.x>=-3.2){car.position.x=-3.2;ph='scan';t=0;setup();lg('Vehicle stopped at the barrier')}}
+else if(ph=='scan'){t+=dt;if(si<steps.length&&t>steps[si][0]){const f=steps[si][1];typeof f=='function'?f():lg(f);si++}if(si>=steps.length&&t>steps[steps.length-1][0]+.8)ph='open'}
+else if(ph=='open'){bar=Math.min(1.3,bar+1.6*dt);if(bar>=1.3)ph='pass'}
+else if(ph=='pass'){car.position.x+=4*dt;if(car.position.x>2.6)bar=Math.max(0,bar-1.6*dt);if(car.position.x>=14){ph='done';t=0;lg(kind=='in'?'AI parking assistance: directed to slot '+cur.slot+'. Parking session started':'Gate cycle complete. Thank you, drive safe')}}
+else if(ph=='done'){t+=dt;bar=Math.max(0,bar-1.6*dt);if(t>1.5)ph='idle'}
+if(ph=='idle'||ph=='done')bar=Math.max(0,bar-1.6*dt);pv.rotation.x=bar;
+const pe=$('#gpl');if(car&&(ph=='scan'||ph=='open'||(ph=='arrive'&&car.position.x>-9))){const v=car.localToWorld(new THREE.Vector3(0,.5,2.4)).project(C);pe.style.display='block';pe.style.left=(v.x*.5+.5)*el.clientWidth+'px';pe.style.top=(-v.y*.5+.5)*el.clientHeight+'px'}else pe.style.display='none';
+R.render(S,C)})(0);
+lg('Press Simulate entry to start');
+})();
+</script></body></html>
